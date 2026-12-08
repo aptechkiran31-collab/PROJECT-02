@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bakerz Bite bakery and café. Fresh bakes, handcrafted with care.">
+  <title>Bakerz Bite | Where smiles are served daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#home"><span class="logo">B</span><span><b>Bakerz Bite</b><small>BAKERY &amp; CAFÉ</small></span></a>
+    <nav id="nav"><a href="#home">Home</a><a href="#menu">Menu</a><a href="#offers">Offers</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <div class="visitors">Visitors <b id="visitors">1,000</b></div>
+    <button id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div><p class="eyebrow">BAKED FRESH EVERY MORNING</p><h1>Little moments.<br><em>Delicious memories.</em></h1><p class="intro">Handcrafted pastries, celebration cakes, and comforting café favorites made with real butter and the freshest ingredients.</p><a class="button" href="#menu">Explore our menu →</a></div>
+      <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85" alt="Freshly decorated celebration cake">
+    </section>
+    <section class="highlights"><span>✦ Fresh daily <small>300+ varieties</small></span><span>♧ Real ingredients <small>Butter, cream &amp; flour</small></span><span>♡ Made with love <small>In every bite</small></span></section>
+    <section class="section" id="menu"><p class="eyebrow">OUR FAVORITES</p><h2>Something for every craving</h2><div class="filters"><button class="selected" data-filter="all">All</button><button data-filter="cakes">Cakes</button><button data-filter="pastries">Pastries</button><button data-filter="cookies">Cookies</button><button data-filter="pies">Pies</button><button data-filter="drinks">Drinks</button></div><div class="products" id="products"></div></section>
+    <section class="section tinted" id="offers"><p class="eyebrow">SPECIAL TREATS</p><h2>Today’s sweetest offers</h2><div class="offers" id="offersList"></div></section>
+    <section class="section"><p class="eyebrow">TAKE THE BITE HOME</p><h2>Bakerz Bite merchandise</h2><div class="merch" id="merch"></div></section>
+    <section class="section tinted" id="gallery"><p class="eyebrow">FROM OUR COUNTER</p><h2>A feast for the eyes</h2><div class="gallery" id="galleryImages"></div></section>
+    <section class="section about" id="about"><div><p class="eyebrow">OUR STORY</p><h2>Baked with heart,<br>served with a smile.</h2><p>We make every pastry, cake, and cup of coffee with care, quality ingredients, and a warm welcome. Since 2012, Bakerz Bite has been a place for life’s little celebrations.</p></div><form id="feedback"><p class="eyebrow">YOUR FEEDBACK</p><h2>How was your visit?</h2><div class="stars" aria-label="Rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><input name="name" placeholder="Your name" required><textarea name="message" placeholder="Tell us about your experience" required></textarea><button class="button">Send feedback</button><p id="status" role="status"></p></form></section>
+    <section class="section faq"><p class="eyebrow">NEED TO KNOW</p><h2>Frequently asked questions</h2><details><summary>Do you take custom cake orders?</summary><p>Yes. Contact us at least 48 hours before collection for custom cakes.</p></details><details><summary>Do you offer delivery?</summary><p>Selected locations offer local delivery. Call your nearest café for availability.</p></details><details><summary>Can I request allergen information?</summary><p>Yes. Our team can explain ingredients and allergen precautions.</p></details></section>
+  </main>
+  <footer id="contact"><div><h2>Bakerz Bite</h2><p>Fresh bakes and warm smiles, every day.</p></div><div><h3>Visit us</h3><p>18 Sunshine Avenue<br>Central City</p><a href="tel:+15550142025">+1 (555) 014-2025</a><br><a href="mailto:hello@bakerzbite.com">hello@bakerzbite.com</a></div><div><h3>Explore</h3><a href="#menu">Menu</a><br><a href="#offers">Offers</a><br><a href="#gallery">Gallery</a><br><a href="#about">About us</a><br><a href="#contact">Site map</a></div></footer>
+  <div class="ticker"><span id="ticker"></span></div>
+  <dialog id="productModal"><button class="close" aria-label="Close">×</button><div id="modalContent"></div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
