@@ -13,13 +13,39 @@ const offerItems=[
 ["Family Cookie Box","12 cookies for $25","https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=85"]];
 function showProducts(filter="all"){
 const found=filter==="all"?items:items.filter(i=>i.type===filter);
-document.querySelector("#products").innerHTML=found.map((i,n)=>`<article class="product" tabindex="0" data-index="${items.indexOf(i)}"><img src="${i.image}" alt="${i.name}" loading="lazy"><div><h3>${i.name}</h3><p>${i.description}</p><span class="price">${i.price}</span></div></article>`).join("");
+document.querySelector("#products").innerHTML=found.map(i=>`<article class="product" tabindex="0" data-index="${items.indexOf(i)}"><img src="${i.image}" alt="${i.name}" loading="lazy"><div><h3>${i.name}</h3><p>${i.description}</p><div class="product-actions"><span class="price">${i.price}</span><button class="add-cart" type="button" data-index="${items.indexOf(i)}">Add to cart</button></div></div></article>`).join("");
 }
 showProducts();
 document.querySelectorAll(".filters button").forEach(button=>button.addEventListener("click",()=>{document.querySelector(".filters .selected")?.classList.remove("selected");button.classList.add("selected");showProducts(button.dataset.filter)}));
-function openItem(index){const i=items[index];if(!i)return;document.querySelector("#modalContent").innerHTML=`<div class="modal"><img src="${i.image}" alt="${i.name}"><div><p class="eyebrow">${i.type}</p><h2>${i.name}</h2><p>${i.description}</p><p><b>Ingredients</b><br>${i.ingredients}</p><strong class="price">${i.price}</strong></div></div>`;document.querySelector("#productModal").showModal()}
-document.querySelector("#products").addEventListener("click",e=>{const card=e.target.closest(".product");if(card)openItem(card.dataset.index)});
-document.querySelector("#products").addEventListener("keydown",e=>{const card=e.target.closest(".product");if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openItem(card.dataset.index)}});
+const cartModal=document.querySelector("#cartModal");
+const money=value=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(value);
+const priceValue=item=>Number(item.price.replace(/[^0-9.]/g,""));
+const storedCart=JSON.parse(localStorage.getItem("bb-cart")||"{}");
+const cart=Object.fromEntries(Object.entries(storedCart).filter(([index,quantity])=>items[Number(index)]&&Number.isInteger(Number(quantity))&&Number(quantity)>0).map(([index,quantity])=>[index,Math.min(Number(quantity),99)]));
+function renderCart(){
+const entries=Object.entries(cart).filter(([index,quantity])=>items[Number(index)]&&quantity>0);
+const count=entries.reduce((sum,[,quantity])=>sum+quantity,0);
+const total=entries.reduce((sum,[index,quantity])=>sum+priceValue(items[Number(index)])*quantity,0);
+document.querySelector("#cartCount").textContent=String(count);
+document.querySelector("#cartTotal").textContent=money(total);
+document.querySelector("#cartItems").innerHTML=entries.length?entries.map(([index,quantity])=>{const item=items[Number(index)];return `<article class="cart-row"><div><h3>${item.name}</h3><small>${money(priceValue(item))} each</small></div><div class="quantity-controls"><button type="button" data-action="decrease" data-index="${index}" aria-label="Remove one ${item.name}">−</button><span>${quantity}</span><button type="button" data-action="increase" data-index="${index}" aria-label="Add one ${item.name}">+</button></div><button class="remove-item" type="button" data-action="remove" data-index="${index}">Remove</button></article>`}).join(""):`<p class="cart-empty">Your cart is empty. Add a fresh-baked favorite to get started.</p>`;
+localStorage.setItem("bb-cart",JSON.stringify(cart));
+}
+function addToCart(index){
+if(!items[index])return;
+cart[index]=Math.min((cart[index]||0)+1,99);
+renderCart();
+}
+function openItem(index){const i=items[index];if(!i)return;document.querySelector("#modalContent").innerHTML=`<div class="modal"><img src="${i.image}" alt="${i.name}"><div><p class="eyebrow">${i.type}</p><h2>${i.name}</h2><p>${i.description}</p><p><b>Ingredients</b><br>${i.ingredients}</p><div class="product-actions"><strong class="price">${i.price}</strong><button class="button modal-add" type="button" data-index="${index}">Add to cart</button></div></div></div>`;document.querySelector("#productModal").showModal()}
+document.querySelector("#products").addEventListener("click",e=>{const add=e.target.closest(".add-cart");if(add){e.stopPropagation();addToCart(Number(add.dataset.index));return}const card=e.target.closest(".product");if(card)openItem(Number(card.dataset.index))});
+document.querySelector("#products").addEventListener("keydown",e=>{const card=e.target.closest(".product");if(card&&e.target===card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openItem(Number(card.dataset.index))}});
+document.querySelector("#modalContent").addEventListener("click",e=>{const add=e.target.closest(".modal-add");if(add){addToCart(Number(add.dataset.index));document.querySelector("#productModal").close()}});
+document.querySelector("#openCart").addEventListener("click",()=>cartModal.showModal());
+document.querySelector("#closeCart").addEventListener("click",()=>cartModal.close());
+cartModal.addEventListener("click",e=>{if(e.target===cartModal)cartModal.close()});
+document.querySelector("#cartItems").addEventListener("click",e=>{const button=e.target.closest("[data-action]");if(!button)return;const index=button.dataset.index,action=button.dataset.action;if(action==="increase")cart[index]=Math.min((cart[index]||0)+1,99);if(action==="decrease"){cart[index]=(cart[index]||0)-1;if(cart[index]<=0)delete cart[index]}if(action==="remove")delete cart[index];renderCart()});
+document.querySelector("#checkoutForm").addEventListener("submit",e=>{e.preventDefault();const lines=Object.entries(cart).filter(([index,quantity])=>items[Number(index)]&&quantity>0);if(!lines.length){document.querySelector("#checkoutStatus").textContent="Add items to your cart before placing an order.";return}const form=new FormData(e.currentTarget),total=lines.reduce((sum,[index,quantity])=>sum+priceValue(items[Number(index)])*quantity,0),body=[`Name: ${form.get("name")}`,`Email: ${form.get("email")}`,"","Order:",...lines.map(([index,quantity])=>`${quantity} x ${items[Number(index)].name} — ${money(priceValue(items[Number(index)])*quantity)}`),"",`Total: ${money(total)}`,"","Please confirm availability and collection details."].join("\n");document.querySelector("#checkoutStatus").textContent="Opening your email app with the order details.";window.location.href=`mailto:hello@bakerzbite.com?subject=${encodeURIComponent("Bakerz Bite order request")}&body=${encodeURIComponent(body)}`});
+renderCart();
 document.querySelector(".close").addEventListener("click",()=>document.querySelector("#productModal").close());
 document.querySelector("#productModal").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 document.querySelector("#offersList").innerHTML=offerItems.map(o=>`<article class="offer" style="background-image:url('${o[2]}')"><div><p>TODAY ONLY</p><h3>${o[0]}</h3><p>${o[1]}</p></div></article>`).join("");
